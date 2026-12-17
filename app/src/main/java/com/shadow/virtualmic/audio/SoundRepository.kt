@@ -1,0 +1,53 @@
+package com.shadow.virtualmic.audio
+
+import com.shadow.virtualmic.model.SoundItem
+
+object SoundRepository {
+    val BUILT_IN_SOUNDS = listOf(
+        SoundItem("1", "Action", "action.mp3", "Funny"),
+        SoundItem("2", "আহারে", "ahare.mp3", "Reaction"),
+        SoundItem("3", "আহো ভাতিজা আহো", "aho vatija aho.mp3", "Dialogue"),
+        SoundItem("4", "আল্লাহ গো কি মিথ্যা", "allago alla ki mittha.mp3", "Reaction"),
+        SoundItem("5", "আমার আসল পরিচয় পাইলে", "amar asol poricoy paile.mp3", "Dialogue"),
+        SoundItem("6", "আমি বিশ্বাস করিনা", "ami bissas korina.mp3", "Reaction"),
+        SoundItem("7", "আমি পুরা কেঁদে দিয়েছি", "ami pura kende diyechi.mp3", "Reaction"),
+        SoundItem("8", "আমি তো বন্ধু মাতাল নই", "ami to bondu matal noi.mp3", "Funny"),
+        SoundItem("9", "তোরে সিল মাইরা দিমু", "ami tore sill maira dimu.MP3", "Dialogue"),
+        SoundItem("10", "একটু বাইরে গিয়া আসেন", "apni ekto baire giya abar asen.mp3", "Funny"),
+        SoundItem("11", "দাঁড়িয়ে রইলা কেন", "are_boka_chodar_moto_dariye.MP3", "Dialogue"),
+        SoundItem("12", "পাট ক্ষেতে", "ay jaiga pat khete.mp3", "Funny"),
+        SoundItem("13", "কয় কি", "boka xuda koy ki.mp3", "Reaction"),
+        SoundItem("14", "বুকটা ঝাঁজরা কইরা দে", "bukta jajra koira de.mp3", "Dialogue"),
+        SoundItem("15", "How is it possible", "but how it possible.mp3", "English"),
+        SoundItem("16", "ছি ছি ছি ছি", "ci ci ci ci.mp3", "Reaction"),
+        SoundItem("17", "ডিপজল গান", "dipjol song.mp3", "Music"),
+        SoundItem("18", "Don't Wait", "dont wait.mp3", "English"),
+        SoundItem("19", "দুই মাস খালি বাইরে আছিলাম", "dui mas khali bahire acilam.mp3", "Dialogue"),
+        SoundItem("20", "এহনো মরে নাই", "ehono more nai.mp3", "Dialogue"),
+        SoundItem("21", "এইটাও সম্ভব", "eitao somvob.mp3", "Reaction"),
+        SoundItem("22", "এক থাপ্পড়ে", "ek thappore.mp3", "Dialogue"),
+        SoundItem("23", "এখনো সন্দেহ আছে", "ekono sondeho ace.mp3", "Dialogue"),
+        SoundItem("24", "ইংরেজি মারাও", "ess abar engraji maraw.MP3", "Reaction"),
+        SoundItem("25", "এটাই বাস্তব", "etai bastob.mp3", "Dialogue"),
+        SoundItem("26", "হাজার কথার এক কথা", "hajar kothar ek kotha.mp3", "Dialogue"),
+        SoundItem("27", "হিসাব বুঝনা দু দু খাও", "hisab bujona du du kaw.mp3", "Funny"),
+        SoundItem("28", "কথা কওয়ার কেউ নাই", "kotha kowar kew nai.mp3", "Dialogue"),
+        SoundItem("29", "মারো মুঝে মারো", "maro muje maro.mp3", "Hindi"),
+        SoundItem("30", "মিথ্যা কথা", "mittha kotha.mp3", "Reaction"),
+        SoundItem("31", "মধু মধু", "modu modu.mp3", "Music"),
+        SoundItem("32", "মুইতা দিমু", "muita dimo.mp3", "Funny"),
+        SoundItem("33", "মুরুব্বি", "murobbi.mp3", "Reaction"),
+        SoundItem("34", "নাম আমার খন্দকার", "nam amar khondokar.mp3", "Dialogue"),
+        SoundItem("35", "ক্ষমা করে দেও", "o pliz amake khoma kore dew.mp3", "Reaction"),
+        SoundItem("36", "জীবন কাইড়া লমু", "oi maiyar jibon kaira lomu.mp3", "Dialogue"),
+        SoundItem("37", "অনুমতি দেওয়া হলো", "onomoti dewa holo.mp3", "Dialogue"),
+        SoundItem("38", "প্রিয় দেশবাসী", "prio desh basi.mp3", "Dialogue"),
+        SoundItem("39", "শেখ হাসিনা পালায় না", "sek hasina palay na.mp3", "Dialogue"),
+        SoundItem("40", "সোনা মনি", "suna moni.mp3", "Funny"),
+        SoundItem("41", "তেঙ্গে তেঙ্গে", "tenge tenge.mp3", "Funny"),
+        SoundItem("42", "আবেগ কাজ করছে", "tokon amar abeg kaj korce.mp3", "Reaction"),
+        SoundItem("43", "তোমাদের সাথে আমিও যাবো", "tomader sathe amio jabo.mp3", "Dialogue"),
+        SoundItem("44", "তোরে আমি গান শোনামু", "tore ami gan sonamu.mp3", "Dialogue"),
+        SoundItem("45", "Very Very Sorry", "very very sorry.mp3", "English")
+    )
+}

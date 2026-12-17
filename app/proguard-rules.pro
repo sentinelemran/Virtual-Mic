@@ -1,0 +1,3 @@
+-keep class com.shadow.virtualmic.hook.** { *; }
+-keep class rikka.shizuku.** { *; }
+-dontwarn de.robv.android.xposed.**
