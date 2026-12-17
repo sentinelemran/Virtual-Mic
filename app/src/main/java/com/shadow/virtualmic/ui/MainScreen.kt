@@ -5,13 +5,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -39,7 +37,7 @@ fun MainScreen(
     onRequestShizuku: () -> Unit,
     isOverlayRunning: Boolean,
     onToggleOverlay: () -> Unit,
-    onPickCustomAudio: () -> Unit,
+    onPickMultipleCustomAudio: () -> Unit,
     customSounds: List<SoundItem>,
     onOpenTelegram: () -> Unit
 ) {
@@ -90,9 +88,9 @@ fun MainScreen(
         }
 
         Text(
-            text = "Play soundboard effects into your game's mic",
+            text = "Play soundboard into game mic & speaker simultaneously",
             color = TextMuted,
-            fontSize = 12.sp,
+            fontSize = 11.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
@@ -141,15 +139,17 @@ fun MainScreen(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Stop All & Add Custom Buttons
+        // Stop All & Multi-Add Custom Audio Buttons
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Button(
                 onClick = {
-                    soundEngine.stopSound()
-                    currentPlaying = null
+                    try {
+                        soundEngine.stopSound()
+                        currentPlaying = null
+                    } catch (_: Exception) {}
                 },
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(12.dp),
@@ -165,7 +165,7 @@ fun MainScreen(
             }
 
             Button(
-                onClick = onPickCustomAudio,
+                onClick = onPickMultipleCustomAudio,
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
@@ -176,7 +176,7 @@ fun MainScreen(
             ) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("Add Custom", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("Add Multiple", fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
 
@@ -232,14 +232,18 @@ fun MainScreen(
                             RoundedCornerShape(12.dp)
                         )
                         .clickable {
-                            if (isPlaying) {
-                                soundEngine.stopSound()
-                                currentPlaying = null
-                            } else {
-                                currentPlaying = sound.id
-                                soundEngine.playSound(sound) {
+                            try {
+                                if (isPlaying) {
+                                    soundEngine.stopSound()
                                     currentPlaying = null
+                                } else {
+                                    currentPlaying = sound.id
+                                    soundEngine.playSound(sound) {
+                                        currentPlaying = null
+                                    }
                                 }
+                            } catch (_: Exception) {
+                                currentPlaying = null
                             }
                         }
                         .padding(12.dp)

@@ -2,12 +2,15 @@ package com.shadow.virtualmic.audio
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioManager
+import android.media.AudioTrack
 import android.media.MediaPlayer
 import android.net.Uri
 import com.shadow.virtualmic.hook.Hook
 import com.shadow.virtualmic.model.SoundItem
 import java.io.File
-import java.io.FileOutputStream
+import java.io.InputStream
 
 class SoundEngine(private val context: Context) {
     private var mediaPlayer: MediaPlayer? = null
@@ -17,11 +20,17 @@ class SoundEngine(private val context: Context) {
     fun playSound(sound: SoundItem, onComplete: () -> Unit = {}) {
         stopSound()
         try {
+            // Enable speaker stream so user can hear it themselves
+            val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            audioManager.mode = AudioManager.MODE_NORMAL
+            audioManager.isSpeakerphoneOn = true
+
             val player = MediaPlayer().apply {
                 setAudioAttributes(
                     AudioAttributes.Builder()
                         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                         .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setFlags(AudioAttributes.FLAG_AUDIBILITY_ENFORCED)
                         .build()
                 )
                 if (sound.isCustom && sound.customUri != null) {
@@ -50,8 +59,12 @@ class SoundEngine(private val context: Context) {
 
     fun stopSound() {
         try {
-            mediaPlayer?.stop()
-            mediaPlayer?.release()
+            mediaPlayer?.let {
+                if (it.isPlaying) {
+                    it.stop()
+                }
+                it.release()
+            }
         } catch (_: Exception) {}
         mediaPlayer = null
         currentlyPlayingId = null

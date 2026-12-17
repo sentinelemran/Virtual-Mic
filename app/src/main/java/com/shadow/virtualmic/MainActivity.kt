@@ -55,11 +55,11 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             VirtualSoundTheme {
-                val customAudioLauncher = rememberLauncherForActivityResult(
-                    contract = ActivityResultContracts.GetContent()
-                ) { uri ->
-                    if (uri != null) {
-                        addCustomAudio(uri)
+                val multipleAudioLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.GetMultipleContents()
+                ) { uris ->
+                    if (uris.isNotEmpty()) {
+                        addMultipleCustomAudios(uris)
                     }
                 }
 
@@ -69,7 +69,7 @@ class MainActivity : ComponentActivity() {
                     onRequestShizuku = { handleShizukuRequest() },
                     isOverlayRunning = isOverlayRunningState,
                     onToggleOverlay = { handleOverlayToggle() },
-                    onPickCustomAudio = { customAudioLauncher.launch("audio/*") },
+                    onPickMultipleCustomAudio = { multipleAudioLauncher.launch("audio/*") },
                     customSounds = customSoundsList,
                     onOpenTelegram = { openTelegram() }
                 )
@@ -115,27 +115,36 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun addCustomAudio(uri: Uri) {
-        var name = "Custom Sound"
-        try {
-            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
-                if (cursor.moveToFirst()) {
-                    val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                    if (idx >= 0) name = cursor.getString(idx)
+@Suppress("DEPRECATION")
+    private fun addMultipleCustomAudios(uris: List<Uri>) {
+        var addedCount = 0
+        for (uri in uris) {
+            var name = "Custom Sound"
+            try {
+                contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                    if (cursor.moveToFirst()) {
+                        val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                        if (idx >= 0) name = cursor.getString(idx)
+                    }
                 }
-            }
-        } catch (_: Exception) {}
+            } catch (_: Exception) {}
 
-        val item = SoundItem(
-            id = "custom_${System.currentTimeMillis()}",
-            title = name.substringBeforeLast("."),
-            fileName = name,
-            category = "Custom",
-            isCustom = true,
-            customUri = uri.toString()
-        )
-        customSoundsList.add(item)
-        Toast.makeText(this, "Added: $name", Toast.LENGTH_SHORT).show()
+            try {
+                contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            } catch (_: Exception) {}
+
+            val item = SoundItem(
+                id = "custom_${System.currentTimeMillis()}_$addedCount",
+                title = name.substringBeforeLast("."),
+                fileName = name,
+                category = "Custom",
+                isCustom = true,
+                customUri = uri.toString()
+            )
+            customSoundsList.add(item)
+            addedCount++
+        }
+        Toast.makeText(this, "Added $addedCount custom audio(s)", Toast.LENGTH_SHORT).show()
     }
 
     private fun openTelegram() {
@@ -154,8 +163,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        soundEngine.stopSound()
         try {
+            soundEngine.stopSound()
             Shizuku.removeBinderReceivedListener(binderReceivedListener)
             Shizuku.removeRequestPermissionResultListener(permissionResultListener)
         } catch (_: Throwable) {}

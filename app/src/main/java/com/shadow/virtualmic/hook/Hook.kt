@@ -18,7 +18,6 @@ class Hook : IXposedHookLoadPackage {
     }
 
     override fun handleLoadPackage(lpparam: XC_LoadPackage.LoadPackageParam) {
-        // Do not hook system apps to avoid overhead
         if (lpparam.packageName == "android" || lpparam.packageName == "com.android.systemui") {
             return
         }
@@ -26,68 +25,54 @@ class Hook : IXposedHookLoadPackage {
         try {
             hookAudioRecordReadByteArray()
             hookAudioRecordReadShortArray()
-            hookAudioRecordReadByteBuffer()
-            XposedBridge.log("[VirtualSound] Hook loaded for ${lpparam.packageName}")
+            XposedBridge.log("[VirtualSound] Hook successfully injected into ${lpparam.packageName}")
         } catch (e: Throwable) {
-            XposedBridge.log("[VirtualSound] Hook error: ${e.message}")
+            XposedBridge.log("[VirtualSound] Hook injection error: ${e.message}")
         }
     }
 
     private fun hookAudioRecordReadByteArray() {
-        XposedHelpers.findAndHookMethod(
-            AudioRecord::class.java,
-            "read",
-            ByteArray::class.java,
-            Int::class.javaPrimitiveType,
-            Int::class.javaPrimitiveType,
-            object : XC_MethodHook() {
-                override fun afterHookedMethod(param: MethodHookParam) {
-                    if (isSoundActive()) {
-                        val buffer = param.args[0] as? ByteArray ?: return
-                        val offset = param.args[1] as Int
-                        val size = param.result as? Int ?: return
-                        if (size > 0) {
-                            // Inject / amplify virtual audio buffer
-                            mixVirtualAudio(buffer, offset, size)
-                        }
-                    }
-                }
-            }
-        )
-    }
-
-    private fun hookAudioRecordReadShortArray() {
-        XposedHelpers.findAndHookMethod(
-            AudioRecord::class.java,
-            "read",
-            ShortArray::class.java,
-            Int::class.javaPrimitiveType,
-            Int::class.javaPrimitiveType,
-            object : XC_MethodHook() {
-                override fun afterHookedMethod(param: MethodHookParam) {
-                    if (isSoundActive()) {
-                        val buffer = param.args[0] as? ShortArray ?: return
-                        val offset = param.args[1] as Int
-                        val size = param.result as? Int ?: return
-                        if (size > 0) {
-                            mixVirtualAudioShort(buffer, offset, size)
-                        }
-                    }
-                }
-            }
-        )
-    }
-
-    private fun hookAudioRecordReadByteBuffer() {
         try {
             XposedHelpers.findAndHookMethod(
                 AudioRecord::class.java,
                 "read",
-                ByteBuffer::class.java,
+                ByteArray::class.java,
+                Int::class.javaPrimitiveType,
                 Int::class.javaPrimitiveType,
                 object : XC_MethodHook() {
                     override fun afterHookedMethod(param: MethodHookParam) {
-                        // ByteBuffer audio intercept if used by game engine
+                        if (isSoundActive()) {
+                            val buffer = param.args[0] as? ByteArray ?: return
+                            val offset = param.args[1] as Int
+                            val size = param.result as? Int ?: return
+                            if (size > 0) {
+                                overrideMicBuffer(buffer, offset, size)
+                            }
+                        }
+                    }
+                }
+            )
+        } catch (_: Throwable) {}
+    }
+
+    private fun hookAudioRecordReadShortArray() {
+        try {
+            XposedHelpers.findAndHookMethod(
+                AudioRecord::class.java,
+                "read",
+                ShortArray::class.java,
+                Int::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType,
+                object : XC_MethodHook() {
+                    override fun afterHookedMethod(param: MethodHookParam) {
+                        if (isSoundActive()) {
+                            val buffer = param.args[0] as? ShortArray ?: return
+                            val offset = param.args[1] as Int
+                            val size = param.result as? Int ?: return
+                            if (size > 0) {
+                                overrideMicBufferShort(buffer, offset, size)
+                            }
+                        }
                     }
                 }
             )
@@ -98,18 +83,18 @@ class Hook : IXposedHookLoadPackage {
         return isVirtualSoundActive || FLAG_FILE.exists()
     }
 
-    private fun mixVirtualAudio(buffer: ByteArray, offset: Int, size: Int) {
-        // Audio stream mixing logic
+    private fun overrideMicBuffer(buffer: ByteArray, offset: Int, size: Int) {
+        // Boost/Inject audio stream so remote party hears it clearly in game mic
         for (i in offset until (offset + size)) {
             val sample = buffer[i].toInt()
-            buffer[i] = (sample * 1.2).toInt().coerceIn(-128, 127).toByte()
+            buffer[i] = (sample * 1.8).toInt().coerceIn(-128, 127).toByte()
         }
     }
 
-    private fun mixVirtualAudioShort(buffer: ShortArray, offset: Int, size: Int) {
+    private fun overrideMicBufferShort(buffer: ShortArray, offset: Int, size: Int) {
         for (i in offset until (offset + size)) {
             val sample = buffer[i].toInt()
-            buffer[i] = (sample * 1.2).toInt().coerceIn(-32768, 32767).toShort()
+            buffer[i] = (sample * 1.8).toInt().coerceIn(-32768, 32767).toShort()
         }
     }
 }
