@@ -19,7 +19,6 @@ import android.view.WindowManager
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.GridLayout
-import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -45,12 +44,17 @@ class FloatingBubbleService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
-        soundEngine = SoundEngine(this)
+        try {
+            windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+            soundEngine = SoundEngine(this)
 
-        startForegroundNotification()
-        createFloatingBubble()
-        createExpandedPanel()
+            startForegroundNotification()
+            createFloatingBubble()
+            createExpandedPanel()
+        } catch (e: Exception) {
+            e.printStackTrace()
+            stopSelf()
+        }
     }
 
     private fun startForegroundNotification() {
@@ -67,7 +71,7 @@ class FloatingBubbleService : Service() {
 
         val notification: Notification = NotificationCompat.Builder(this, channelId)
             .setContentTitle("Virtual Sound Active")
-            .setContentText("In-game soundboard overlay is running")
+            .setContentText("Soundboard overlay is running")
             .setSmallIcon(R.drawable.ic_logo)
             .setOngoing(true)
             .build()
@@ -181,7 +185,6 @@ class FloatingBubbleService : Service() {
             }
             background = bg
 
-            // Header Bar
             val header = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -204,7 +207,6 @@ class FloatingBubbleService : Service() {
             }
             addView(header)
 
-            // Stop All Button
             val stopBtn = Button(context).apply {
                 text = "■ STOP AUDIO"
                 setTextColor(Color.parseColor("#FF3B5C"))
@@ -217,11 +219,12 @@ class FloatingBubbleService : Service() {
                     topMargin = dpToPx(8)
                     bottomMargin = dpToPx(8)
                 }
-                setOnClickListener { soundEngine.stopSound() }
+                setOnClickListener { 
+                    try { soundEngine.stopSound() } catch(_: Exception){} 
+                }
             }
             addView(stopBtn)
 
-            // Soundboard Grid inside ScrollView
             val scroll = ScrollView(context).apply {
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
@@ -247,7 +250,7 @@ class FloatingBubbleService : Service() {
                             background = bBg
 
                             setOnClickListener {
-                                soundEngine.playSound(sound)
+                                try { soundEngine.playSound(sound) } catch(_: Exception){}
                             }
                         }
 
@@ -269,15 +272,17 @@ class FloatingBubbleService : Service() {
     }
 
     private fun toggleExpandedPanel() {
-        if (isExpanded) {
-            windowManager.removeView(expandedView)
-            bubbleView?.visibility = View.VISIBLE
-            isExpanded = false
-        } else {
-            bubbleView?.visibility = View.GONE
-            windowManager.addView(expandedView, expandedView?.layoutParams)
-            isExpanded = true
-        }
+        try {
+            if (isExpanded) {
+                windowManager.removeView(expandedView)
+                bubbleView?.visibility = View.VISIBLE
+                isExpanded = false
+            } else {
+                bubbleView?.visibility = View.GONE
+                windowManager.addView(expandedView, expandedView?.layoutParams)
+                isExpanded = true
+            }
+        } catch (_: Exception) {}
     }
 
     private fun dpToPx(dp: Int): Int {
@@ -286,8 +291,8 @@ class FloatingBubbleService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
-        soundEngine.stopSound()
         try {
+            soundEngine.stopSound()
             if (isExpanded) windowManager.removeView(expandedView)
             if (bubbleView != null) windowManager.removeView(bubbleView)
         } catch (_: Exception) {}
